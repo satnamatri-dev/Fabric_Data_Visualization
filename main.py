@@ -229,3 +229,57 @@ plt.figure()
 sns.heatmap(df[key_corr_features].corr(), annot=True, cmap="inferno", fmt=".2f")
 plt.title("Focused Feature Correlation")
 plt.show()
+
+# ================================
+# 12. HYPOTHESIS TESTING (T-TEST)
+# ================================
+
+from scipy.stats import t
+
+# Example: Compare contraction between SHIFT-A and SHIFT-B production
+
+group1 = df.loc[df["SHIFT-A"] > 0, "contraction"].dropna()
+group2 = df.loc[df["SHIFT-B"] > 0, "contraction"].dropna()
+
+# Sample sizes
+n1 = len(group1)
+n2 = len(group2)
+
+# Means
+mean1 = np.mean(group1)
+mean2 = np.mean(group2)
+
+# Variances
+var1 = np.var(group1, ddof=1)
+var2 = np.var(group2, ddof=1)
+
+# Pooled variance
+sp2 = ((n1 - 1)*var1 + (n2 - 1)*var2) / (n1 + n2 - 2)
+
+# Standard error
+se = np.sqrt(sp2 * (1/n1 + 1/n2))
+
+# T-statistic
+t_stat = (mean1 - mean2) / se
+
+# Degrees of freedom
+df_simple = n1 + n2 - 2
+
+# P-value (two-tailed)
+p_value = 2 * (1 - t.cdf(abs(t_stat), df=df_simple))
+
+# Results
+print("\nHypothesis Testing Results (SHIFT-A vs SHIFT-B):")
+print(f"Mean Contraction (SHIFT-A): {mean1:.4f} (n={n1})")
+print(f"Mean Contraction (SHIFT-B): {mean2:.4f} (n={n2})")
+print(f"T-statistic: {t_stat:.4f}")
+print(f"Degrees of freedom: {df_simple}")
+print(f"P-value: {p_value:.4f}")
+
+# Decision
+alpha = 0.05
+
+if p_value < alpha:
+    print("Conclusion: Reject H0 → Significant difference in contraction between SHIFT-A and SHIFT-B.")
+else:
+    print("Conclusion: Fail to reject H0 → No significant difference in contraction.")
